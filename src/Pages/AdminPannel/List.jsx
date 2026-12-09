@@ -227,6 +227,25 @@ function List() {
               </li>
             </ol>
           )}
+
+          <li
+            onClick={() => toggleSubMenu("medicine")}
+            className={openMenu === "medicine" ? "active" : ""}
+          >
+            <Link to="/manage-medicine">Medicine Price List</Link>
+            <i className="fa fa-caret-down"></i>
+          </li>
+
+          {openMenu === "medicine" && (
+            <ol>
+              <li>
+                <Link to="/add-medicine">Add Medicine</Link>
+              </li>
+              <li>
+                <Link to="/manage-medicine">Manage Medicine</Link>
+              </li>
+            </ol>
+          )}
         </ul>
       </div>
     </div>
