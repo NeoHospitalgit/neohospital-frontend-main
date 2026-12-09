@@ -9,6 +9,7 @@ import "./MedicineDetail.css";
 const API_BASE = process.env.REACT_APP_API_URL || "https://api.neohospital.com";
 
 const formatPrice = (value) => {
+  if (value === null || value === undefined || value === "") return "-";
   const num = Number(value);
   if (!Number.isFinite(num)) return "-";
   return `₹${num.toFixed(2)}`;

@@ -7,12 +7,6 @@ import "./MedicinePriceList.css";
 const PAGE_SIZE = 10;
 const API_BASE = process.env.REACT_APP_API_URL || "https://api.neohospital.com";
 
-const formatPrice = (value) => {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return "-";
-  return `₹${num.toFixed(2)}`;
-};
-
 function MedicinePriceList() {
   const [medicines, setMedicines] = useState([]);
   const [query, setQuery] = useState("");
@@ -116,7 +110,7 @@ function MedicinePriceList() {
         <title>Medicine Price List | Neo Hospital</title>
         <meta
           name="description"
-          content="View Neo Hospital pharmacy medicine prices including manufacturer, brand, generic drug name, PTR and PTC."
+          content="Search Neo Hospital pharmacy medicines by brand, generic drug name or manufacturer, and view pricing details."
         />
       </Helmet>
       <section className="medicine-price-page">
@@ -142,8 +136,8 @@ function MedicinePriceList() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by item name, subgroup or salt name..."
-                aria-label="Search by item name, subgroup or salt name"
+                placeholder="Search by brand, generic drug or manufacturer..."
+                aria-label="Search by brand, generic drug or manufacturer"
               />
             </label>
             <label className="medicine-price-sort" htmlFor="medicine-sort">
@@ -158,9 +152,6 @@ function MedicinePriceList() {
                 aria-label="Sort medicines"
               >
                 <option value="medicine_name">Medicine name</option>
-                <option value="brand_name">Sub-group name</option>
-                <option value="ptr_price">PTR (Low to High)</option>
-                <option value="ptc_price">PTC (Low to High)</option>
               </select>
             </label>
           </div>
@@ -175,56 +166,56 @@ function MedicinePriceList() {
             <table className="medicine-table">
               <thead>
                 <tr>
-                  <th>S.No.</th>
-                  <th>Sub-Group</th>
-                  <th>Item Name</th>
-                  <th>Manufacturer</th>
-                  <th>Salt Name</th>
-                  <th>Unit Price</th>
-                  <th>Selling Price</th>
+                  <th>Brand / Medicine</th>
                   <th className="medicine-table-action-col">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="8" className="medicine-table-empty">
+                    <td colSpan="2" className="medicine-table-empty">
                       Loading medicines...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan="8" className="medicine-table-empty">
+                    <td colSpan="2" className="medicine-table-empty">
                       {error}
                     </td>
                   </tr>
                 ) : medicines.length > 0 ? (
-                  medicines.map((medicine) => (
-                    <tr key={medicine._id || medicine.id}>
-                      <td data-label="S.No.">{medicine.s_no}</td>
-                      <td data-label="Sub-Group">{medicine.subgroup_name}</td>
-                      <td data-label="Item Name">
-                        <div className="medicine-table-name">
-                          {medicine.item_name}
-                        </div>
-                      </td>
-                      <td data-label="Manufacturer">{medicine.manufacturer_name || "-"}</td>
-                      <td data-label="Salt Name">{medicine.salt_name || "-"}</td>
-                      <td data-label="Unit Price">{formatPrice(medicine.ptr_price)}</td>
-                      <td data-label="Selling Price">{formatPrice(medicine.selling_price ?? medicine.ptc_price)}</td>
-                      <td data-label="Action" className="medicine-table-action-col">
-                        <Link
-                          className="medicine-table-link"
-                          to={`/medicine-price-list/${medicine.slug || medicine._id}`}
-                        >
-                          View Details
-                        </Link>
-                      </td>
-                    </tr>
-                  ))
+                  medicines.map((medicine) => {
+                    const brandName =
+                      medicine.brand_name || medicine.medicine_name || medicine.generic_drug_name || "Medicine";
+                    const medicineName = medicine.medicine_name || medicine.generic_drug_name || "";
+
+                    return (
+                      <tr key={medicine._id || medicine.id}>
+                        <td data-label="Brand / Medicine">
+                          <div className="medicine-table-name">
+                            <span>{brandName}</span>
+                            {medicineName && medicineName !== brandName && (
+                              <>
+                                <span className="medicine-table-sep"> / </span>
+                                <span className="medicine-table-sub-inline">{medicineName}</span>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                        <td data-label="Action" className="medicine-table-action-col">
+                          <Link
+                            className="medicine-table-link"
+                            to={`/medicine-price-list/${medicine.slug || medicine._id}`}
+                          >
+                            View Details
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })
                 ) : (
                   <tr>
-                    <td colSpan="8" className="medicine-table-empty">
+                    <td colSpan="2" className="medicine-table-empty">
                       {debouncedQuery
                         ? `No medicines found for "${debouncedQuery}".`
                         : "No medicines are currently available."}
