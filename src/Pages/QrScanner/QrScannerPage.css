@@ -1,0 +1,121 @@
+.qr-scan-page {
+  min-height: max(560px, calc(100vh - 184px));
+  min-height: max(560px, calc(100svh - 184px));
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: linear-gradient(180deg, #f1f8fb 0%, #ffffff 100%);
+  color: #16324a;
+}
+
+.qr-scan-card {
+  width: min(100%, 520px);
+  padding: 32px;
+  border: 1px solid #dfe8f0;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 16px 48px rgba(22, 50, 74, 0.08);
+  text-align: center;
+}
+
+.qr-scan-eyebrow {
+  margin: 0 0 8px;
+  color: #167a6d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.qr-scan-card h1 {
+  margin: 0;
+  color: #16324a;
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1.2;
+}
+
+.qr-scan-instructions {
+  margin: 12px 0 22px;
+  color: #607d8f;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.qr-scan-viewfinder {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #10191f;
+}
+
+.qr-scan-reader {
+  width: 100%;
+  min-height: 280px;
+}
+
+.qr-scan-reader video {
+  width: 100% !important;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.qr-scan-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: #ffffff;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.qr-scan-feedback {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 10px 0;
+  color: #4d687d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.qr-scan-button {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #167a6d;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qr-scan-button:hover:not(:disabled) {
+  background: #12675c;
+}
+
+.qr-scan-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (max-width: 480px) {
+  .qr-scan-page {
+    min-height: max(520px, calc(100svh - 140px));
+    padding: 20px 12px;
+  }
+
+  .qr-scan-card {
+    padding: 22px 16px;
+    border-radius: 18px;
+  }
+
+  .qr-scan-viewfinder,
+  .qr-scan-reader {
+    min-height: 250px;
+  }
+}
