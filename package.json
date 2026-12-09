@@ -22,6 +22,7 @@
     "datatables.net-dt": "^2.3.8",
     "gsap": "^3.13.0",
     "html-react-parser": "^5.1.10",
+    "html5-qrcode": "^2.3.9",
     "install": "^0.13.0",
     "jodit-react": "^4.0.15",
     "jquery": "^3.7.1",
@@ -73,8 +74,8 @@
     ]
   },
   "devDependencies": {
+    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "gh-pages": "^5.0.0",
-    "react-router-dom": "^6.21.2",
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11"
+    "react-router-dom": "^6.21.2"
   }
 }
