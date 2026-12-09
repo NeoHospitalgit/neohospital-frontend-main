@@ -175,9 +175,6 @@ function MedicinePriceList() {
                                 </>
                               )}
                             </div>
-                            <div className="medicine-table-sub">
-                              Manufacturer: {medicine.manufacturer_name || "-"}
-                            </div>
                           </div>
                         </td>
                         <td data-label="Action" className="medicine-table-action-col">
