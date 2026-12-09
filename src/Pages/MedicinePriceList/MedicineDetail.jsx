@@ -3,7 +3,6 @@ import { Helmet } from "react-helmet";
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import NotFound from "../NotFound";
-import { staticMedicines } from "../../Data/staticMedicines";
 import "./MedicineDetail.css";
 
 const API_BASE = process.env.REACT_APP_API_URL || "https://api.neohospital.com";
@@ -26,31 +25,6 @@ function MedicineDetail() {
     let cancelled = false;
 
     const fetchMedicine = async () => {
-      const staticMedicine = staticMedicines.find(
-        (item) =>
-          item._id === decodeURIComponent(slug) ||
-          item._id === slug ||
-          `${item.item_name}-${item.subgroup_name}`
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-+|-+$/g, "") === slug
-      );
-      if (staticMedicine) {
-        setMedicine({
-          medicine_name: staticMedicine.item_name,
-          brand_name: staticMedicine.item_name,
-          generic_drug_name: staticMedicine.salt_name,
-          manufacturer_name: staticMedicine.manufacturer_name || "",
-          strength: "",
-          dosage_form: staticMedicine.subgroup_name,
-          pack_size: "",
-          ptr_price: staticMedicine.ptr_price,
-          ptc_price: staticMedicine.selling_price ?? staticMedicine.ptc_price,
-          description: "",
-        });
-        setLoading(false);
-        return;
-      }
       try {
         setLoading(true);
         setError("");
@@ -129,27 +103,20 @@ function MedicineDetail() {
   if (!medicine) return <NotFound />;
 
   const detailRows = [
+    { label: "Drug Name", value: medicine.drug_name },
     { label: "Manufacturer Name", value: medicine.manufacturer_name },
-    { label: "Brand Name", value: medicine.brand_name },
-    { label: "Generic Drug Name", value: medicine.generic_drug_name },
-    { label: "Strength", value: medicine.strength },
-    { label: "Dosage Form", value: medicine.dosage_form },
-    { label: "Pack Information", value: medicine.pack_size },
-    { label: "PTR (Price to Retail - Hospital)", value: formatPrice(medicine.ptr_price) },
-    { label: "PTC (Price to Consumer)", value: formatPrice(medicine.ptc_price), accent: true },
+    { label: "Generic Name", value: medicine.generic_name },
+    { label: "Unit Price", value: formatPrice(medicine.unit_price) },
+    { label: "Selling Price", value: formatPrice(medicine.selling_price), accent: true },
   ];
-
-  if (medicine.description) {
-    detailRows.push({ label: "Description", value: medicine.description });
-  }
 
   return (
     <>
       <Helmet>
-        <title>{`${medicine.brand_name || medicine.medicine_name} | Medicine Price | Neo Hospital`}</title>
+        <title>{`${medicine.drug_name} | Medicine Price | Neo Hospital`}</title>
         <meta
           name="description"
-          content={`View medicine details for ${medicine.brand_name || medicine.medicine_name}, including manufacturer, generic drug name, PTR and PTC.`}
+          content={`View medicine details for ${medicine.drug_name}, including manufacturer, generic name and prices.`}
         />
       </Helmet>
       <section className="medicine-detail-page">
@@ -160,20 +127,15 @@ function MedicineDetail() {
           </Link>
           <div className="medicine-detail-card">
             <p className="medicine-detail-eyebrow">Medicine Details</p>
-            <h1 className="medicine-detail-title">{medicine.medicine_name}</h1>
+            <h1 className="medicine-detail-title">{medicine.drug_name}</h1>
             <p className="medicine-detail-subtitle">
-              {medicine.generic_drug_name} · {medicine.brand_name}
+              {medicine.generic_name || "Generic name not provided"}
             </p>
-            <div className="medicine-detail-note" role="note">
-              PTR (Price to Retail): Price at which the hospital pharmacy purchases medicines from the
-              Manufacturer/Marketer. PTC (Price to Consumer): Price fixed by the hospital pharmacy for selling medicines to
-              patients.
-            </div>
             <dl className="medicine-detail-grid">
               {detailRows.map((row) => (
                 <div key={row.label} className={`medicine-detail-row${row.accent ? " is-accent" : ""}`}>
                   <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
+                  <dd>{row.value || "-"}</dd>
                 </div>
               ))}
             </dl>

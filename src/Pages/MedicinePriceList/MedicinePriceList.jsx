@@ -7,11 +7,16 @@ import "./MedicinePriceList.css";
 const PAGE_SIZE = 10;
 const API_BASE = process.env.REACT_APP_API_URL || "https://api.neohospital.com";
 
+const formatPrice = (value) => {
+  if (value === null || value === undefined || value === "") return "-";
+  const price = Number(value);
+  return Number.isFinite(price) ? `₹${price.toFixed(2)}` : "-";
+};
+
 function MedicinePriceList() {
   const [medicines, setMedicines] = useState([]);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [sortBy, setSortBy] = useState("medicine_name");
   const [currentPage, setCurrentPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -34,18 +39,10 @@ function MedicinePriceList() {
       setError("");
 
       try {
-        const apiSortBy =
-          sortBy === "brand_name"
-            ? "brand_name"
-            : sortBy === "ptr_price"
-              ? "ptr_price"
-              : sortBy === "ptc_price"
-                ? "ptc_price"
-                : "medicine_name";
         const params = new URLSearchParams({
           page: String(currentPage),
           limit: String(PAGE_SIZE),
-          sortBy: apiSortBy,
+          sortBy: "drug_name",
           sortOrder: "asc",
         });
         if (debouncedQuery) params.set("search", debouncedQuery);
@@ -61,16 +58,7 @@ function MedicinePriceList() {
           throw new Error(data.message || "Failed to fetch medicines");
         }
 
-        const normalized = (Array.isArray(data.medicines) ? data.medicines : []).map((medicine, index) => ({
-          ...medicine,
-          s_no: ((data.pagination?.page || currentPage) - 1) * PAGE_SIZE + index + 1,
-          subgroup_name: medicine.dosage_form || "",
-          item_name: medicine.medicine_name || medicine.brand_name || "",
-          salt_name: medicine.generic_drug_name || "",
-          selling_price: medicine.ptc_price,
-        }));
-
-        setMedicines(normalized);
+        setMedicines(Array.isArray(data.medicines) ? data.medicines : []);
         setTotal(data.pagination?.total || 0);
         setTotalPages(Math.max(data.pagination?.totalPages || 1, 1));
       } catch (fetchError) {
@@ -87,7 +75,7 @@ function MedicinePriceList() {
 
     fetchMedicines();
     return () => controller.abort();
-  }, [currentPage, debouncedQuery, sortBy]);
+  }, [currentPage, debouncedQuery]);
 
   const startItem = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
   const endItem = total === 0 ? 0 : Math.min((currentPage - 1) * PAGE_SIZE + medicines.length, total);
@@ -142,16 +130,8 @@ function MedicinePriceList() {
             </label>
             <label className="medicine-price-sort" htmlFor="medicine-sort">
               <span className="medicine-price-sort-label">Sort:</span>
-              <select
-                id="medicine-sort"
-                value={sortBy}
-                onChange={(event) => {
-                  setSortBy(event.target.value);
-                  setCurrentPage(1);
-                }}
-                aria-label="Sort medicines"
-              >
-                <option value="medicine_name">Medicine name</option>
+              <select id="medicine-sort" value="drug_name" aria-label="Sort medicines" disabled>
+                <option value="drug_name">Drug name</option>
               </select>
             </label>
           </div>
@@ -166,42 +146,50 @@ function MedicinePriceList() {
             <table className="medicine-table">
               <thead>
                 <tr>
-                  <th>Brand / Medicine</th>
+                  <th>Drug / Generic Name</th>
+                  <th>Unit Price</th>
+                  <th>Selling Price</th>
                   <th className="medicine-table-action-col">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="2" className="medicine-table-empty">
+                    <td colSpan="4" className="medicine-table-empty">
                       Loading medicines...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan="2" className="medicine-table-empty">
+                    <td colSpan="4" className="medicine-table-empty">
                       {error}
                     </td>
                   </tr>
                 ) : medicines.length > 0 ? (
                   medicines.map((medicine) => {
-                    const brandName =
-                      medicine.brand_name || medicine.medicine_name || medicine.generic_drug_name || "Medicine";
-                    const medicineName = medicine.medicine_name || medicine.generic_drug_name || "";
+                    const drugName = medicine.drug_name || "Medicine";
+                    const genericName = medicine.generic_name || "";
 
                     return (
                       <tr key={medicine._id || medicine.id}>
-                        <td data-label="Brand / Medicine">
-                          <div className="medicine-table-name">
-                            <span>{brandName}</span>
-                            {medicineName && medicineName !== brandName && (
-                              <>
-                                <span className="medicine-table-sep"> / </span>
-                                <span className="medicine-table-sub-inline">{medicineName}</span>
-                              </>
-                            )}
+                        <td data-label="Drug / Generic Name">
+                          <div>
+                            <div className="medicine-table-name">
+                              <span>{drugName}</span>
+                              {genericName && genericName !== drugName && (
+                                <>
+                                  <span className="medicine-table-sep"> / </span>
+                                  <span className="medicine-table-sub-inline">{genericName}</span>
+                                </>
+                              )}
+                            </div>
+                            <div className="medicine-table-sub">
+                              Manufacturer: {medicine.manufacturer_name || "-"}
+                            </div>
                           </div>
                         </td>
+                        <td data-label="Unit Price">{formatPrice(medicine.unit_price)}</td>
+                        <td data-label="Selling Price">{formatPrice(medicine.selling_price)}</td>
                         <td data-label="Action" className="medicine-table-action-col">
                           <Link
                             className="medicine-table-link"
@@ -215,7 +203,7 @@ function MedicinePriceList() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="2" className="medicine-table-empty">
+                    <td colSpan="4" className="medicine-table-empty">
                       {debouncedQuery
                         ? `No medicines found for "${debouncedQuery}".`
                         : "No medicines are currently available."}
