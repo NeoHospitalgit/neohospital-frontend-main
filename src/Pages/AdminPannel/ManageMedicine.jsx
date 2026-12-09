@@ -13,7 +13,6 @@ function ManageMedicine() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
   const [page, setPage] = useState(1);
@@ -40,7 +39,6 @@ function ManageMedicine() {
         sortOrder,
       });
       if (debouncedSearch) params.set("search", debouncedSearch);
-      if (statusFilter !== "all") params.set("status", statusFilter);
 
       const response = await fetch(`${API}/api/adminv14/view-medicines?${params.toString()}`, {
         method: "GET",
@@ -72,7 +70,7 @@ function ManageMedicine() {
     } finally {
       setLoading(false);
     }
-  }, [API, authorizationToken, page, debouncedSearch, statusFilter, sortBy, sortOrder]);
+  }, [API, authorizationToken, page, debouncedSearch, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchMedicines();
@@ -95,30 +93,6 @@ function ManageMedicine() {
     } catch (error) {
       console.error("Delete medicine error:", error);
       toast.error("Failed to delete medicine");
-    }
-  };
-
-  const handleStatusToggle = async (medicine) => {
-    const nextStatus = medicine.status === "active" ? "inactive" : "active";
-    try {
-      const response = await fetch(`${API}/api/adminv14/medicines/${medicine._id}/status`, {
-        method: "PATCH",
-        headers: {
-          Authorization: authorizationToken,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok) {
-        toast.success(data?.message || "Medicine status updated");
-        fetchMedicines();
-      } else {
-        toast.error(data?.message || "Failed to update status");
-      }
-    } catch (error) {
-      console.error("Update status error:", error);
-      toast.error("Failed to update status");
     }
   };
 
@@ -146,6 +120,7 @@ function ManageMedicine() {
 
       if (response.ok) {
         toast.success(data.message || "CSV imported successfully");
+        if (data.updated) toast.info(`${data.updated} existing medicines updated`);
         if (Array.isArray(data.invalid) && data.invalid.length > 0) {
           toast.warn(`${data.invalid.length} rows were invalid`);
         }
@@ -164,17 +139,11 @@ function ManageMedicine() {
 
   const downloadCsvTemplate = () => {
     const headers = [
-      "manufacturer_name",
-      "brand_name",
-      "generic_drug_name",
-      "medicine_name",
-      "strength",
-      "dosage_form",
-      "pack_size",
-      "ptr_price",
-      "ptc_price",
-      "description",
-      "status",
+      "Drug Name",
+      "Manufacturer Name",
+      "Generic Name",
+      "UnitPrice",
+      "SellingPrice",
     ];
     const csv = `${headers.join(",")}\n`;
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
@@ -238,32 +207,23 @@ function ManageMedicine() {
                       <input
                         type="search"
                         className="form-control"
-                        placeholder="Search medicine, brand, generic, manufacturer..."
+                        placeholder="Search drug, generic name or manufacturer..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         aria-label="Search medicines"
                       />
                     </div>
-                    <div className="col-md-2">
-                      <select className="form-control" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
-                        <option value="all">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                    <div className="col-md-4">
+                      <select className="form-control" value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }}>
+                        <option value="createdAt">Sort: Created Date</option>
+                        <option value="drug_name">Sort: Drug Name</option>
+                        <option value="manufacturer_name">Sort: Manufacturer</option>
+                        <option value="generic_name">Sort: Generic Name</option>
+                        <option value="unit_price">Sort: Unit Price</option>
+                        <option value="selling_price">Sort: Selling Price</option>
                       </select>
                     </div>
                     <div className="col-md-3">
-                      <select className="form-control" value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }}>
-                        <option value="createdAt">Sort: Created Date</option>
-                        <option value="medicine_name">Sort: Medicine Name</option>
-                        <option value="brand_name">Sort: Brand Name</option>
-                        <option value="manufacturer_name">Sort: Manufacturer</option>
-                        <option value="generic_drug_name">Sort: Generic Name</option>
-                        <option value="ptr_price">Sort: PTR Price</option>
-                        <option value="ptc_price">Sort: PTC Price</option>
-                        <option value="status">Sort: Status</option>
-                      </select>
-                    </div>
-                    <div className="col-md-2">
                       <select className="form-control" value={sortOrder} onChange={(e) => { setSortOrder(e.target.value); setPage(1); }}>
                         <option value="desc">Descending</option>
                         <option value="asc">Ascending</option>
@@ -283,13 +243,11 @@ function ManageMedicine() {
                           <thead>
                             <tr>
                               <th>#</th>
-                              <th>Medicine Name</th>
-                              <th>Brand Name</th>
-                              <th>Manufacturer</th>
+                              <th>Drug Name</th>
+                              <th>Manufacturer Name</th>
                               <th>Generic Name</th>
-                              <th>PTR</th>
-                              <th>PTC</th>
-                              <th>Status</th>
+                              <th>Unit Price</th>
+                              <th>Selling Price</th>
                               <th>Created</th>
                               <th>Update</th>
                               <th>Delete</th>
@@ -299,21 +257,11 @@ function ManageMedicine() {
                             {medicines.map((medicine, index) => (
                               <tr key={medicine._id}>
                                 <td className="ptd">{(page - 1) * PAGE_LIMIT + index + 1}</td>
-                                <td className="ptd">{medicine.medicine_name}</td>
-                                <td className="ptd">{medicine.brand_name}</td>
-                                <td className="ptd">{medicine.manufacturer_name}</td>
-                                <td className="ptd">{medicine.generic_drug_name}</td>
-                                <td className="ptd">₹{Number(medicine.ptr_price).toFixed(2)}</td>
-                                <td className="ptd">₹{Number(medicine.ptc_price).toFixed(2)}</td>
-                                <td className="ptd">
-                                  <button
-                                    type="button"
-                                    className={`btn btn-sm ${medicine.status === "active" ? "btn-success" : "btn-secondary"}`}
-                                    onClick={() => handleStatusToggle(medicine)}
-                                  >
-                                    {medicine.status === "active" ? "Active" : "Inactive"}
-                                  </button>
-                                </td>
+                                <td className="ptd">{medicine.drug_name}</td>
+                                <td className="ptd">{medicine.manufacturer_name || "-"}</td>
+                                <td className="ptd">{medicine.generic_name || "-"}</td>
+                                <td className="ptd">{medicine.unit_price == null ? "-" : `₹${Number(medicine.unit_price).toFixed(2)}`}</td>
+                                <td className="ptd">{medicine.selling_price == null ? "-" : `₹${Number(medicine.selling_price).toFixed(2)}`}</td>
                                 <td className="ptd">
                                   {medicine.createdAt ? new Date(medicine.createdAt).toLocaleDateString() : "-"}
                                 </td>
