@@ -7,12 +7,6 @@ import "./MedicinePriceList.css";
 const PAGE_SIZE = 10;
 const API_BASE = process.env.REACT_APP_API_URL || "https://api.neohospital.com";
 
-const formatPrice = (value) => {
-  if (value === null || value === undefined || value === "") return "-";
-  const price = Number(value);
-  return Number.isFinite(price) ? `₹${price.toFixed(2)}` : "-";
-};
-
 function MedicinePriceList() {
   const [medicines, setMedicines] = useState([]);
   const [query, setQuery] = useState("");
@@ -147,21 +141,19 @@ function MedicinePriceList() {
               <thead>
                 <tr>
                   <th>Drug / Generic Name</th>
-                  <th>Unit Price</th>
-                  <th>Selling Price</th>
                   <th className="medicine-table-action-col">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="4" className="medicine-table-empty">
+                    <td colSpan="2" className="medicine-table-empty">
                       Loading medicines...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan="4" className="medicine-table-empty">
+                    <td colSpan="2" className="medicine-table-empty">
                       {error}
                     </td>
                   </tr>
@@ -188,8 +180,6 @@ function MedicinePriceList() {
                             </div>
                           </div>
                         </td>
-                        <td data-label="Unit Price">{formatPrice(medicine.unit_price)}</td>
-                        <td data-label="Selling Price">{formatPrice(medicine.selling_price)}</td>
                         <td data-label="Action" className="medicine-table-action-col">
                           <Link
                             className="medicine-table-link"
@@ -203,7 +193,7 @@ function MedicinePriceList() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="4" className="medicine-table-empty">
+                    <td colSpan="2" className="medicine-table-empty">
                       {debouncedQuery
                         ? `No medicines found for "${debouncedQuery}".`
                         : "No medicines are currently available."}
