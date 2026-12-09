@@ -77,6 +77,9 @@ const MedicinePriceList = lazy(
 const MedicineDetail = lazy(
   () => import("./Pages/MedicinePriceList/MedicineDetail.jsx")
 );
+const QrScannerPage = lazy(
+  () => import("./Pages/QrScanner/QrScannerPage.jsx")
+);
 
 const Login = lazy(() => import("./Pages/manage/Login.jsx"));
 const Logout = lazy(() => import("./Pages/manage/Logout.jsx"));
@@ -310,6 +313,11 @@ const App = () => {
             <Route
               path="/medicine-price-list/:slug"
               element={<MedicineDetail />}
+            />
+
+            <Route
+              path="/qr-scanner"
+              element={<QrScannerPage />}
             />
 
             <Route
