@@ -71,6 +71,12 @@ const CorporatePolicies = lazy(
 const BioMedicalReport = lazy(
   () => import("./Pages/BioMedical/BioMedicalReport.jsx")
 );
+const MedicinePriceList = lazy(
+  () => import("./Pages/MedicinePriceList/MedicinePriceList.jsx")
+);
+const MedicineDetail = lazy(
+  () => import("./Pages/MedicinePriceList/MedicineDetail.jsx")
+);
 
 const Login = lazy(() => import("./Pages/manage/Login.jsx"));
 const Logout = lazy(() => import("./Pages/manage/Logout.jsx"));
@@ -204,6 +210,12 @@ const AddFAQ = lazy(
 const ManageFAQ = lazy(
   () => import("./Pages/AdminPannel/ManageFAQ.jsx")
 );
+const AddMedicine = lazy(
+  () => import("./Pages/AdminPannel/AddMedicine.jsx")
+);
+const ManageMedicine = lazy(
+  () => import("./Pages/AdminPannel/ManageMedicine.jsx")
+);
 
 const App = () => {
   const { isLoading, isLoggedIn } = useAuth();
@@ -288,6 +300,16 @@ const App = () => {
             <Route
               path="/bio-medical-report"
               element={<BioMedicalReport />}
+            />
+
+            <Route
+              path="/medicine-price-list"
+              element={<MedicinePriceList />}
+            />
+
+            <Route
+              path="/medicine-price-list/:slug"
+              element={<MedicineDetail />}
             />
 
             <Route
@@ -824,6 +846,37 @@ const App = () => {
                   )
                 }
               />
+
+                <Route
+                  path="/add-medicine"
+                  element={
+                    isLoggedIn ? (
+                      <AddMedicine />
+                    ) : (
+                      <Navigate to="/login" />
+                    )
+                  }
+                />
+                <Route
+                  path="/add-medicine/:id"
+                  element={
+                    isLoggedIn ? (
+                      <AddMedicine />
+                    ) : (
+                      <Navigate to="/login" />
+                    )
+                  }
+                />
+                <Route
+                  path="/manage-medicine"
+                  element={
+                    isLoggedIn ? (
+                      <ManageMedicine />
+                    ) : (
+                      <Navigate to="/login" />
+                    )
+                  }
+                />
             </Routes>
           </Suspense>
         </div>
